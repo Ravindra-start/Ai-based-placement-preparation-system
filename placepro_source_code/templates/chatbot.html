@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+{% block title %}Placement Assistant — PlacePro{% endblock %}
+
+{% block content %}
+
+<!-- ============================================================
+     PAGE HEADER
+============================================================ -->
+<div class="page-header mb-4">
+    <h1 class="page-title">
+        <i class="bi bi-chat-dots-fill me-2" style="color:#3b82f6;"></i>
+        Placement Assistant
+    </h1>
+    <p class="page-subtitle">
+        Ask questions about placement preparation, aptitude, technical subjects,
+        resume writing or interviews. Answers are grounded in the placement knowledge base.
+    </p>
+</div>
+
+<!-- ============================================================
+     KB STATUS / TARGET ROLE BANNER
+============================================================ -->
+{% if not kb_status.is_seeded %}
+<div class="alert d-flex align-items-start mb-4"
+     style="background:#fffbeb; border:1px solid #fde68a; border-radius:12px; color:#92400e;">
+    <i class="bi bi-exclamation-triangle-fill me-3 fs-5 mt-1" style="color:#f59e0b;"></i>
+    <div>
+        <strong>Knowledge base is empty.</strong>
+        <p class="mb-0 mt-1">The placement knowledge base has not been seeded yet. The chatbot may not be able to answer questions until the knowledge base is loaded.</p>
+    </div>
+</div>
+{% else %}
+<div class="d-flex align-items-center gap-3 mb-4 flex-wrap">
+    <span class="badge" style="background:#dcfce7; color:#166534; border-radius:8px; font-size:0.82rem; padding:0.4rem 0.8rem;">
+        <i class="bi bi-database-check me-1"></i>
+        {{ kb_status.document_count }} documents &nbsp;·&nbsp; {{ kb_status.chunk_count }} knowledge chunks loaded
+    </span>
+    {% if target_role %}
+    <span class="badge" style="background:#eff6ff; color:#1e40af; border-radius:8px; font-size:0.82rem; padding:0.4rem 0.8rem;">
+        <i class="bi bi-bullseye me-1"></i>Target role: {{ target_role }}
+    </span>
+    {% endif %}
+    <span class="badge" style="background:#f1f5f9; color:#475569; border-radius:8px; font-size:0.82rem; padding:0.4rem 0.8rem;">
+        <i class="bi bi-info-circle me-1"></i>Answers sourced from PlacePro Knowledge Base
+    </span>
+</div>
+{% endif %}
+
+<!-- ============================================================
+     TOPIC SUGGESTIONS
+============================================================ -->
+<div class="mb-4">
+    <p class="mb-2" style="color:#6b7280; font-size:0.85rem; font-weight:600;">Try asking about:</p>
+    <div class="d-flex flex-wrap gap-2" id="suggestion-chips">
+        {% set suggestions = [
+            "What should I prepare for a Java developer role?",
+            "What is OOP?",
+            "How to prepare for aptitude test?",
+            "What topics are important for SQL?",
+            "What should I include in my resume?",
+            "What is the difference between a stack and a queue?",
+            "How to crack a technical interview?",
+            "What is a linked list?"
+        ] %}
+        {% for s in suggestions %}
+        <button type="button" class="btn btn-sm suggestion-chip"
+                style="background:#f8fafc; color:#374151; border:1px solid #e2e8f0; border-radius:20px; font-size:0.8rem; padding:0.3rem 0.8rem;"
+                onclick="useSuggestion(this)">{{ s }}</button>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- ============================================================
+     CHAT WINDOW
+============================================================ -->
+<div class="card mb-3" style="border-radius:16px; border:1px solid #e2e8f0;">
+    <div class="card-header d-flex align-items-center justify-content-between"
+         style="background:linear-gradient(135deg,#eff6ff,#dbeafe); border-radius:16px 16px 0 0; padding:0.85rem 1.25rem;">
+        <div>
+            <i class="bi bi-chat-square-text me-2" style="color:#3b82f6;"></i>
+            <strong style="color:#1e3a5f;">Conversation</strong>
+        </div>
+        <button type="button" class="btn btn-sm"
+                style="background:#fff; color:#6b7280; border:1px solid #e2e8f0; border-radius:8px; font-size:0.78rem;"
+                onclick="clearHistory()">
+            <i class="bi bi-arrow-counterclockwise me-1"></i>Clear
+        </button>
+    </div>
+
+    <!-- Chat messages area -->
+    <div id="chat-messages" style="min-height:300px; max-height:500px; overflow-y:auto; padding:1.25rem; background:#fafafa;">
+
+        <!-- Existing session history -->
+        {% if history %}
+            {% for turn in history %}
+            <!-- Student message -->
+            <div class="d-flex justify-content-end mb-3">
+                <div style="max-width:75%; background:#3b82f6; color:#fff; border-radius:16px 16px 4px 16px; padding:0.75rem 1rem; font-size:0.9rem;">
+                    {{ turn.question }}
+                </div>
+            </div>
+            <!-- Assistant response -->
+            <div class="d-flex justify-content-start mb-3">
+                <div style="max-width:85%;">
+                    <div style="background:#fff; border:1px solid #e2e8f0; border-radius:4px 16px 16px 16px; padding:0.75rem 1rem; font-size:0.88rem; color:#1f2937; white-space:pre-wrap;">{{ turn.answer }}</div>
+                    {% if turn.sources %}
+                    <div class="mt-1" style="font-size:0.76rem; color:#6b7280;">
+                        <i class="bi bi-bookmark-fill me-1" style="color:#3b82f6;"></i>
+                        Sources: {% for src in turn.sources %}<span class="badge" style="background:#eff6ff; color:#1e40af; border-radius:5px; font-size:0.72rem; margin-right:3px;">{{ src }}</span>{% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+        <!-- Empty state -->
+        <div id="empty-state" class="text-center py-5" style="color:#9ca3af;">
+            <i class="bi bi-chat-dots" style="font-size:2.5rem; display:block; margin-bottom:0.75rem; color:#cbd5e1;"></i>
+            <p style="font-size:0.9rem;">Ask a placement-preparation question to get started.</p>
+        </div>
+        {% endif %}
+
+        <!-- Typing indicator (hidden by default) -->
+        <div id="typing-indicator" class="d-flex justify-content-start mb-3" style="display:none !important;">
+            <div style="background:#fff; border:1px solid #e2e8f0; border-radius:4px 16px 16px 16px; padding:0.75rem 1.1rem;">
+                <span style="color:#6b7280; font-size:0.85rem;">
+                    <i class="bi bi-three-dots" style="animation: blink 1s step-start infinite;"></i>
+                    Searching knowledge base…
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Input area -->
+    <div class="card-footer" style="background:#fff; border-radius:0 0 16px 16px; padding:1rem 1.25rem; border-top:1px solid #f1f5f9;">
+        <div class="d-flex gap-2">
+            <input type="text" id="question-input" class="form-control"
+                   placeholder="Ask a placement-preparation question…"
+                   style="border-radius:12px; border:1px solid #e2e8f0; font-size:0.9rem;"
+                   onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); sendQuestion();}">
+            <button type="button" class="btn" onclick="sendQuestion()"
+                    id="send-btn"
+                    style="background:#3b82f6; color:#fff; border-radius:12px; padding:0.5rem 1.25rem; min-width:80px;">
+                <i class="bi bi-send-fill"></i>
+            </button>
+        </div>
+        <p class="mt-2 mb-0" style="color:#9ca3af; font-size:0.75rem;">
+            <i class="bi bi-info-circle me-1"></i>
+            Answers are grounded in the PlacePro Knowledge Base. Sources are shown with every answer.
+            {% if not kb_status.is_seeded %}The knowledge base is currently empty.{% endif %}
+        </p>
+    </div>
+</div>
+
+<!-- ============================================================
+     KNOWLEDGE BASE TOPICS
+============================================================ -->
+<div class="card" style="border-radius:16px; border:1px solid #e2e8f0;">
+    <div class="card-header" style="background:#f8fafc; border-radius:16px 16px 0 0; padding:0.75rem 1.25rem;">
+        <i class="bi bi-book me-2" style="color:#3b82f6;"></i>
+        <strong style="color:#1e3a5f; font-size:0.9rem;">Knowledge Base Topics</strong>
+        <small class="ms-2" style="color:#6b7280; font-size:0.8rem;">Questions outside these topics will not be answered</small>
+    </div>
+    <div class="card-body" style="padding:1rem 1.25rem;">
+        <div class="d-flex flex-wrap gap-2">
+            {% set topics = ["Java", "OOP", "Data Structures", "SQL", "Aptitude", "Logical Reasoning",
+                             "Verbal Ability", "Resume", "Interview", "Python", "Placement Guidance"] %}
+            {% for topic in topics %}
+            <span class="badge" style="background:#f1f5f9; color:#374151; border-radius:8px; font-size:0.82rem; padding:0.35rem 0.75rem; border:1px solid #e2e8f0;">
+                {{ topic }}
+            </span>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     JavaScript — Chat interaction
+============================================================ -->
+<style>
+@keyframes blink { 50% { opacity: 0; } }
+.suggestion-chip:hover { background:#eff6ff !important; border-color:#bfdbfe !important; color:#1e40af !important; }
+</style>
+
+<script>
+function useSuggestion(btn) {
+    document.getElementById('question-input').value = btn.textContent.trim();
+    document.getElementById('question-input').focus();
+}
+
+function clearHistory() {
+    fetch('/chatbot/clear', { method: 'POST', headers: { 'Content-Type': 'application/json' }})
+        .then(r => r.json())
+        .then(() => { window.location.reload(); });
+}
+
+function sendQuestion() {
+    const input   = document.getElementById('question-input');
+    const sendBtn = document.getElementById('send-btn');
+    const question = input.value.trim();
+    if (!question) return;
+
+    // Disable input while waiting
+    input.disabled = true;
+    sendBtn.disabled = true;
+
+    // Hide empty state
+    const emptyState = document.getElementById('empty-state');
+    if (emptyState) emptyState.style.display = 'none';
+
+    // Show student bubble
+    const chatMessages = document.getElementById('chat-messages');
+    const studentDiv = document.createElement('div');
+    studentDiv.className = 'd-flex justify-content-end mb-3';
+    studentDiv.innerHTML = `<div style="max-width:75%; background:#3b82f6; color:#fff; border-radius:16px 16px 4px 16px; padding:0.75rem 1rem; font-size:0.9rem;">${escapeHtml(question)}</div>`;
+    chatMessages.appendChild(studentDiv);
+
+    // Show typing indicator
+    const typingEl = document.getElementById('typing-indicator');
+    typingEl.style.display = 'flex';
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    // Clear input
+    input.value = '';
+
+    // POST to /chatbot/ask
+    fetch('/chatbot/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: question })
+    })
+    .then(r => r.json())
+    .then(data => {
+        typingEl.style.display = 'none';
+
+        // Build assistant bubble
+        const answerDiv = document.createElement('div');
+        answerDiv.className = 'd-flex justify-content-start mb-3';
+
+        let sourcesHtml = '';
+        if (data.sources && data.sources.length > 0) {
+            const badges = data.sources.map(s =>
+                `<span class="badge" style="background:#eff6ff; color:#1e40af; border-radius:5px; font-size:0.72rem; margin-right:3px;">${escapeHtml(s)}</span>`
+            ).join('');
+            sourcesHtml = `<div class="mt-1" style="font-size:0.76rem; color:#6b7280;"><i class="bi bi-bookmark-fill me-1" style="color:#3b82f6;"></i>Sources: ${badges}</div>`;
+        }
+
+        answerDiv.innerHTML = `
+            <div style="max-width:85%;">
+                <div style="background:#fff; border:1px solid #e2e8f0; border-radius:4px 16px 16px 16px; padding:0.75rem 1rem; font-size:0.88rem; color:#1f2937; white-space:pre-wrap;">${escapeHtml(data.answer || 'No response received.')}</div>
+                ${sourcesHtml}
+            </div>`;
+        chatMessages.appendChild(answerDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    })
+    .catch(err => {
+        typingEl.style.display = 'none';
+        const errDiv = document.createElement('div');
+        errDiv.className = 'd-flex justify-content-start mb-3';
+        errDiv.innerHTML = `<div style="max-width:85%; background:#fff5f5; border:1px solid #fecaca; border-radius:4px 16px 16px 16px; padding:0.75rem 1rem; font-size:0.88rem; color:#991b1b;">Could not connect to the assistant. Please try again.</div>`;
+        chatMessages.appendChild(errDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    })
+    .finally(() => {
+        input.disabled = false;
+        sendBtn.disabled = false;
+        input.focus();
+    });
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.appendChild(document.createTextNode(text));
+    return div.innerHTML;
+}
+
+// Auto-scroll to bottom of chat on page load
+window.addEventListener('load', function() {
+    const chat = document.getElementById('chat-messages');
+    chat.scrollTop = chat.scrollHeight;
+});
+</script>
+
+{% endblock %}

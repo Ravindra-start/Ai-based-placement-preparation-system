@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Answer Review — PlacePro{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h4 class="page-title">Answer Review</h4>
+        <p class="page-subtitle">{{ attempt.category }} — {{ attempt.correct_answers }}/{{ attempt.total_questions }} correct</p>
+    </div>
+    <a href="{{ url_for('assessment.view_result', attempt_id=attempt.id) }}"
+       class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Back to Result
+    </a>
+</div>
+
+{% for r in responses %}
+<div class="card mb-3">
+    <div class="card-header-custom">
+        <div>
+            <span style="color:#94a3b8; font-size:0.78rem; font-weight:600;">
+                Q{{ loop.index }}
+            </span>
+            <span class="badge ms-2 px-2 py-1"
+                  style="background:#f1f5f9; color:#64748b; border-radius:12px; font-size:0.72rem;">
+                {{ r.topic }}
+            </span>
+        </div>
+        {% if r.is_correct %}
+            <span class="badge px-3 py-1"
+                  style="background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; border-radius:20px;">
+                <i class="bi bi-check-circle-fill me-1"></i>Correct
+            </span>
+        {% else %}
+            <span class="badge px-3 py-1"
+                  style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca; border-radius:20px;">
+                <i class="bi bi-x-circle-fill me-1"></i>Incorrect
+            </span>
+        {% endif %}
+    </div>
+    <div class="card-body-custom">
+        <p class="fw-semibold mb-3" style="color:#0f172a; font-size:0.92rem;">
+            {{ r.question_text }}
+        </p>
+        <!-- Options -->
+        <div class="d-flex flex-column gap-2 mb-3">
+            {% for letter, text in [('A', r.option_a), ('B', r.option_b), ('C', r.option_c), ('D', r.option_d)] %}
+            <div class="d-flex align-items-center gap-2 p-2 px-3"
+                 style="border-radius:8px; font-size:0.86rem;
+                        {% if letter == r.correct_answer %}
+                            border:1.5px solid #bbf7d0; background:#f0fdf4; color:#15803d;
+                        {% elif letter == r.selected_answer and not r.is_correct %}
+                            border:1.5px solid #fecaca; background:#fef2f2; color:#dc2626;
+                        {% else %}
+                            border:1.5px solid #f1f5f9; color:#374151;
+                        {% endif %}">
+                <strong style="min-width:16px;">{{ letter }}.</strong>
+                <span>{{ text }}</span>
+                {% if letter == r.correct_answer %}
+                    <i class="bi bi-check-circle-fill ms-auto" style="color:#22c55e;"></i>
+                {% elif letter == r.selected_answer and not r.is_correct %}
+                    <i class="bi bi-x-circle-fill ms-auto" style="color:#ef4444;"></i>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        <!-- Legend -->
+        <div class="d-flex gap-4 mb-2" style="font-size:0.8rem;">
+            <span style="color:#64748b;">
+                Your answer:
+                <strong style="{% if r.is_correct %}color:#15803d;{% else %}color:#dc2626;{% endif %}">
+                    {{ r.selected_answer or '—' }}
+                </strong>
+            </span>
+            <span style="color:#64748b;">
+                Correct answer:
+                <strong style="color:#15803d;">{{ r.correct_answer }}</strong>
+            </span>
+        </div>
+        <!-- Explanation -->
+        {% if r.explanation %}
+        <div class="mt-2 p-2 px-3"
+             style="background:#f8fafc; border-left:3px solid #3b82f6;
+                    border-radius:0 8px 8px 0; font-size:0.82rem; color:#374151;">
+            <strong>Explanation:</strong> {{ r.explanation }}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endfor %}
+
+<div class="d-flex gap-3 flex-wrap mt-2 mb-4">
+    <a href="{{ url_for('assessment.view_result', attempt_id=attempt.id) }}"
+       class="btn btn-primary">
+        <i class="bi bi-graph-up me-1"></i>View Result
+    </a>
+    <a href="{{ url_for('assessment.assessment_list') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-clipboard2-check-fill me-1"></i>All Assessments
+    </a>
+</div>
+{% endblock %}

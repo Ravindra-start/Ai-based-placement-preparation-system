@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}My Profile — PlacePro{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex align-items-center justify-content-between">
+    <div>
+        <h1 class="page-title">My Profile</h1>
+        <p class="page-subtitle">Your academic and career information</p>
+    </div>
+    <a href="{{ url_for('profile.edit_profile') }}" class="btn btn-primary" style="border-radius:10px; font-size:0.85rem;">
+        <i class="bi bi-pencil me-1"></i> Edit Profile
+    </a>
+</div>
+
+<!-- Profile completion -->
+<div class="profile-card mb-4">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h6 class="section-title mb-0" style="border:none; padding:0;">Profile Completion</h6>
+        <span class="fw-bold" style="color:#3b82f6;">{{ completion }}%</span>
+    </div>
+    <div class="progress-custom">
+        <div class="progress-bar-custom" data-width="{{ completion }}" style="width: 0%;"></div>
+    </div>
+    {% if completion < 100 %}
+    <p class="mt-2 mb-0" style="font-size:0.8rem; color:#94a3b8;">
+        Fill in all fields to get the most personalised recommendations.
+    </p>
+    {% endif %}
+</div>
+
+<!-- Basic info -->
+<div class="profile-card">
+    <h6 class="section-title">Basic Information</h6>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="text-muted" style="font-size:0.75rem; text-transform:uppercase; letter-spacing:.05em;">Full Name</label>
+            <p class="fw-semibold mb-0">{{ user.name or '—' }}</p>
+        </div>
+        <div class="col-md-6">
+            <label class="text-muted" style="font-size:0.75rem; text-transform:uppercase; letter-spacing:.05em;">Email</label>
+            <p class="fw-semibold mb-0">{{ user.email or '—' }}</p>
+        </div>
+        <div class="col-md-6">
+            <label class="text-muted" style="font-size:0.75rem; text-transform:uppercase; letter-spacing:.05em;">Student ID</label>
+            <p class="fw-semibold mb-0">{{ user.student_id or '—' }}</p>
+        </div>
+        <div class="col-md-6">
+            <label class="text-muted" style="font-size:0.75rem; text-transform:uppercase; letter-spacing:.05em;">Member Since</label>
+            <p class="fw-semibold mb-0">
+                {{ user.created_at.strftime('%d %b %Y') if user.created_at else '—' }}
+            </p>
+        </div>
+    </div>
+</div>
+
+{% if profile %}
+<!-- Academic info -->
+<div class="profile-card">
+    <h6 class="section-title">Academic Details</h6>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="text-muted" style="font-size:0.75rem; text-transform:uppercase; letter-spacing:.05em;">Department</label>
+            <p class="fw-semibold mb-0">{{ profile.department or '—' }}</p>
+        </div>
+        <div class="col-md-6">
+            <label class="text-muted" style="font-size:0.75rem; text-transform:uppercase; letter-spacing:.05em;">Education</label>
+            <p class="fw-semibold mb-0">{{ profile.education or '—' }}</p>
+        </div>
+        <div class="col-12">
+            <label class="text-muted" style="font-size:0.75rem; text-transform:uppercase; letter-spacing:.05em;">University</label>
+            <p class="fw-semibold mb-0">{{ profile.university or '—' }}</p>
+        </div>
+    </div>
+</div>
+
+<!-- Career info -->
+<div class="profile-card">
+    <h6 class="section-title">Career Preferences</h6>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="text-muted" style="font-size:0.75rem; text-transform:uppercase; letter-spacing:.05em;">Preferred Career Role</label>
+            <p class="fw-semibold mb-0">{{ profile.career_preference or '—' }}</p>
+        </div>
+        <div class="col-12">
+            <label class="text-muted" style="font-size:0.75rem; text-transform:uppercase; letter-spacing:.05em;">Skills</label>
+            {% if profile.skills %}
+                <div class="d-flex flex-wrap gap-2 mt-1">
+                    {% for skill in profile.skills.split(',') %}
+                    <span class="badge" style="background:#eff6ff; color:#2563eb; border:1px solid #bfdbfe; font-weight:500; padding:5px 10px; border-radius:20px; font-size:0.78rem;">
+                        {{ skill.strip() }}
+                    </span>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="fw-semibold mb-0">—</p>
+            {% endif %}
+        </div>
+        <div class="col-12">
+            <label class="text-muted" style="font-size:0.75rem; text-transform:uppercase; letter-spacing:.05em;">Interests</label>
+            <p class="fw-semibold mb-0">{{ profile.interests or '—' }}</p>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="profile-card text-center py-5">
+    <i class="bi bi-person-lines-fill" style="font-size:3rem; color:#cbd5e1; display:block; margin-bottom:16px;"></i>
+    <h6 class="fw-bold" style="color:#0f172a;">No profile information yet</h6>
+    <p style="color:#64748b; font-size:0.85rem;">Click <strong>Edit Profile</strong> to add your academic and career details.</p>
+    <a href="{{ url_for('profile.edit_profile') }}" class="btn btn-primary mt-2" style="border-radius:10px; font-size:0.85rem;">
+        <i class="bi bi-pencil me-1"></i> Edit Profile
+    </a>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Assessment History — PlacePro{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h4 class="page-title">Assessment History</h4>
+        <p class="page-subtitle">Your previous test attempts</p>
+    </div>
+    <a href="{{ url_for('assessment.assessment_list') }}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-circle-fill me-1"></i>New Test
+    </a>
+</div>
+
+{% if attempts %}
+<div class="card">
+    <div class="card-body-custom p-0">
+        <div class="table-responsive">
+            <table class="table mb-0" style="font-size:0.86rem;">
+                <thead>
+                    <tr style="background:#f8fafc; color:#64748b; font-size:0.78rem; text-transform:uppercase; letter-spacing:.04em;">
+                        <th class="px-4 py-3 fw-semibold">Date & Time</th>
+                        <th class="px-4 py-3 fw-semibold">Category</th>
+                        <th class="px-4 py-3 fw-semibold text-center">Score</th>
+                        <th class="px-4 py-3 fw-semibold text-center">Percentage</th>
+                        <th class="px-4 py-3 fw-semibold text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in attempts %}
+                    <tr style="border-top:1px solid #f1f5f9;">
+                        <td class="px-4 py-3" style="color:#374151;">
+                            {{ a.completed_at.strftime('%d %b %Y, %I:%M %p') if a.completed_at else '—' }}
+                        </td>
+                        <td class="px-4 py-3">
+                            <span class="badge px-2 py-1"
+                                  style="background:#eff6ff; color:#2563eb; border:1px solid #bfdbfe;
+                                         border-radius:12px; font-size:0.76rem;">
+                                {{ a.category }}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 text-center" style="color:#374151;">
+                            {{ a.correct_answers }} / {{ a.total_questions }}
+                        </td>
+                        <td class="px-4 py-3 text-center">
+                            <span class="fw-bold"
+                                  style="{% if a.score_percentage >= 80 %}color:#15803d;
+                                         {% elif a.score_percentage >= 60 %}color:#2563eb;
+                                         {% else %}color:#dc2626;{% endif %}">
+                                {{ "%.1f"|format(a.score_percentage) }}%
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 text-center">
+                            <a href="{{ url_for('assessment.view_result', attempt_id=a.id) }}"
+                               class="btn btn-sm me-1"
+                               style="background:#eff6ff; color:#2563eb; border:1px solid #bfdbfe;
+                                      border-radius:8px; font-size:0.76rem;">
+                                <i class="bi bi-graph-up me-1"></i>Result
+                            </a>
+                            <a href="{{ url_for('assessment.review_answers', attempt_id=a.id) }}"
+                               class="btn btn-sm"
+                               style="background:#f8fafc; color:#374151; border:1px solid #e2e8f0;
+                                      border-radius:8px; font-size:0.76rem;">
+                                <i class="bi bi-eye-fill me-1"></i>Review
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="card-body-custom">
+        <div class="empty-state py-4">
+            <i class="bi bi-clipboard2-x" style="font-size:2.5rem; color:#94a3b8;"></i>
+            <p class="mt-3 mb-1 fw-semibold">No assessments taken yet.</p>
+            <small style="color:#94a3b8;">Complete your first test to see your history here.</small>
+            <div class="mt-3">
+                <a href="{{ url_for('assessment.assessment_list') }}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-play-fill me-1"></i>Start a Test
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

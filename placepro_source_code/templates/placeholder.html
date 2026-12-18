@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ module_title }} — PlacePro{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">{{ module_title }}</h1>
+    <p class="page-subtitle">Planned for {{ planned_phase }}</p>
+</div>
+
+<div class="coming-soon-wrapper">
+    <div class="cs-icon">
+        <i class="bi bi-tools"></i>
+    </div>
+    <div class="phase-badge">{{ planned_phase }}</div>
+    <h2>{{ module_title }}</h2>
+    <p>
+        This module is currently under development and will be available in <strong>{{ planned_phase }}</strong>
+        of this project. The foundation and database schema are already in place to support this feature.
+    </p>
+    <a href="{{ url_for('dashboard.dashboard') }}" class="btn mt-4"
+       style="background:#eff6ff; color:#3b82f6; border:1px solid #bfdbfe; border-radius:10px; padding:10px 24px; font-size:0.9rem; text-decoration:none; display:inline-block;">
+        <i class="bi bi-arrow-left me-2"></i>Return to Dashboard
+    </a>
+</div>
+{% endblock %}

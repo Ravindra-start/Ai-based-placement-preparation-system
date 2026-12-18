@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% block title %}Resume Builder — PlacePro{% endblock %}
+
+{% block extra_css %}
+<style>
+  .section-card {
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 10px rgba(0,0,0,.06);
+    padding: 24px 28px;
+    margin-bottom: 20px;
+  }
+  .section-card .section-heading {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #1e293b;
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+    border-bottom: 2px solid #eff6ff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-card .section-heading i {
+    color: #3b82f6;
+    font-size: 1rem;
+  }
+  .form-label {
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 5px;
+  }
+  .form-control, .form-select {
+    border-radius: 8px;
+    border: 1.5px solid #e2e8f0;
+    font-size: 0.88rem;
+    padding: 9px 12px;
+    color: #1e293b;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .form-control:focus, .form-select:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59,130,246,.12);
+    outline: none;
+  }
+  textarea.form-control {
+    resize: vertical;
+    min-height: 90px;
+    font-family: inherit;
+  }
+  .field-hint {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    margin-top: 4px;
+  }
+  .sticky-actions {
+    position: sticky;
+    bottom: 0;
+    background: linear-gradient(0deg, #f1f5f9 80%, transparent);
+    padding: 16px 0 20px;
+    z-index: 10;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+  <div>
+    <h1 class="page-title">Resume Builder</h1>
+    <p class="page-subtitle">Build your professional resume. All fields are pre-filled from your profile where available.</p>
+  </div>
+  {% if has_resume %}
+  <a href="{{ url_for('resume.resume_preview') }}"
+     class="btn btn-outline-primary"
+     style="border-radius:10px; font-size:0.85rem;">
+    <i class="bi bi-eye me-1"></i> Preview Resume
+  </a>
+  {% endif %}
+</div>
+
+<form method="POST" action="{{ url_for('resume.resume_builder') }}" novalidate>
+
+  <!-- ── PERSONAL INFORMATION ──────────────────────────────── -->
+  <div class="section-card">
+    <div class="section-heading">
+      <i class="bi bi-person-fill"></i> Personal Information
+    </div>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label" for="resume_title">Resume Title</label>
+        <input type="text" id="resume_title" name="resume_title" class="form-control"
+               value="{{ form_data.get('resume_title','My Resume') }}"
+               placeholder="e.g. My Resume — Software Engineer" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="full_name">Full Name <span class="text-danger">*</span></label>
+        <input type="text" id="full_name" name="full_name" class="form-control"
+               value="{{ form_data.get('full_name','') }}"
+               placeholder="Your full name" required />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="email">Email Address <span class="text-danger">*</span></label>
+        <input type="email" id="email" name="email" class="form-control"
+               value="{{ form_data.get('email','') }}"
+               placeholder="you@example.com" required />
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="phone">Phone Number</label>
+        <input type="text" id="phone" name="phone" class="form-control"
+               value="{{ form_data.get('phone','') }}"
+               placeholder="+91 XXXXXXXXXX" />
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="linkedin">LinkedIn (optional)</label>
+        <input type="text" id="linkedin" name="linkedin" class="form-control"
+               value="{{ form_data.get('linkedin','') }}"
+               placeholder="linkedin.com/in/yourname" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PROFESSIONAL SUMMARY ──────────────────────────────── -->
+  <div class="section-card">
+    <div class="section-heading">
+      <i class="bi bi-file-earmark-person-fill"></i> Professional Summary / Career Objective
+    </div>
+    <label class="form-label" for="career_objective">Career Objective</label>
+    <textarea id="career_objective" name="career_objective" class="form-control" rows="4"
+              placeholder="Write 2–4 sentences describing your career goal and what you bring to employers.">{{ form_data.get('career_objective','') }}</textarea>
+    <p class="field-hint">Keep it concise. Focus on your skills and what role you are targeting.</p>
+  </div>
+
+  <!-- ── EDUCATION ─────────────────────────────────────────── -->
+  <div class="section-card">
+    <div class="section-heading">
+      <i class="bi bi-mortarboard-fill"></i> Education
+    </div>
+    <label class="form-label" for="education">Education Details</label>
+    <textarea id="education" name="education" class="form-control" rows="5"
+              placeholder="B.Tech — Computer Science and Design&#10;Vel Tech University, Chennai&#10;2021 – 2025 | CGPA: 8.5&#10;&#10;HSC — CBSE | XYZ School | 2021 | 90%">{{ form_data.get('education','') }}</textarea>
+    <p class="field-hint">Enter each qualification on a new line. Include degree, institution, year and score.</p>
+  </div>
+
+  <!-- ── TECHNICAL SKILLS ───────────────────────────────────── -->
+  <div class="section-card">
+    <div class="section-heading">
+      <i class="bi bi-tools"></i> Technical Skills
+    </div>
+    <label class="form-label" for="technical_skills">Skills</label>
+    <textarea id="technical_skills" name="technical_skills" class="form-control" rows="4"
+              placeholder="Python, Java, SQL, HTML/CSS, JavaScript, Machine Learning, Flask, Git">{{ form_data.get('technical_skills','') }}</textarea>
+    <p class="field-hint">Comma-separated list or one skill per line. These values are sourced from your profile.</p>
+  </div>
+
+  <!-- ── PROJECTS ───────────────────────────────────────────── -->
+  <div class="section-card">
+    <div class="section-heading">
+      <i class="bi bi-code-slash"></i> Projects
+    </div>
+    <label class="form-label" for="projects">Project Details</label>
+    <textarea id="projects" name="projects" class="form-control" rows="8"
+              placeholder="Project Name: AI-Based Placement System&#10;Technologies: Python, Flask, MySQL&#10;Description: Developed an AI-driven platform for placement preparation...&#10;&#10;Project Name: Library Management System&#10;Technologies: Java, MySQL&#10;Description: ...">{{ form_data.get('projects','') }}</textarea>
+    <p class="field-hint">List each project separately. Include name, technologies used and a short description.</p>
+  </div>
+
+  <!-- ── CERTIFICATIONS ────────────────────────────────────── -->
+  <div class="section-card">
+    <div class="section-heading">
+      <i class="bi bi-patch-check-fill"></i> Certifications
+    </div>
+    <label class="form-label" for="certifications">Certifications</label>
+    <textarea id="certifications" name="certifications" class="form-control" rows="4"
+              placeholder="Python for Data Science — Coursera (2024)&#10;Machine Learning — NPTEL (2023)">{{ form_data.get('certifications','') }}</textarea>
+    <p class="field-hint">One certification per line. Include name, issuer and year.</p>
+  </div>
+
+  <!-- ── ACHIEVEMENTS ───────────────────────────────────────── -->
+  <div class="section-card">
+    <div class="section-heading">
+      <i class="bi bi-trophy-fill"></i> Achievements
+    </div>
+    <label class="form-label" for="achievements">Achievements &amp; Awards</label>
+    <textarea id="achievements" name="achievements" class="form-control" rows="4"
+              placeholder="1st Place — National Level Hackathon, TechFest 2024&#10;Best Project Award — Department of CSD, 2024">{{ form_data.get('achievements','') }}</textarea>
+    <p class="field-hint">One achievement per line.</p>
+  </div>
+
+  <!-- ── INTERESTS ─────────────────────────────────────────── -->
+  <div class="section-card">
+    <div class="section-heading">
+      <i class="bi bi-stars"></i> Interests
+    </div>
+    <label class="form-label" for="interests">Personal Interests</label>
+    <textarea id="interests" name="interests" class="form-control" rows="3"
+              placeholder="Artificial Intelligence, Open Source Development, Competitive Programming">{{ form_data.get('interests','') }}</textarea>
+    <p class="field-hint">Sourced from your profile — edit as needed.</p>
+  </div>
+
+  <!-- ── STICKY SAVE ACTIONS ───────────────────────────────── -->
+  <div class="sticky-actions d-flex gap-3 align-items-center">
+    <button type="submit" class="btn btn-primary px-5"
+            style="border-radius:10px; font-size:0.9rem; font-weight:600; padding-top:11px; padding-bottom:11px;">
+      <i class="bi bi-floppy-fill me-2"></i>
+      {{ "Update Resume" if has_resume else "Save Resume" }}
+    </button>
+    {% if has_resume %}
+    <a href="{{ url_for('resume.resume_preview') }}"
+       class="btn btn-outline-secondary"
+       style="border-radius:10px; font-size:0.9rem;">
+      <i class="bi bi-eye me-1"></i> Preview
+    </a>
+    {% endif %}
+    <a href="{{ url_for('dashboard.dashboard') }}"
+       class="btn btn-link text-secondary text-decoration-none"
+       style="font-size:0.85rem;">
+      Cancel
+    </a>
+  </div>
+
+</form>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile — PlacePro{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex align-items-center justify-content-between">
+    <div>
+        <h1 class="page-title">Edit Profile</h1>
+        <p class="page-subtitle">Keep your information up to date for better recommendations</p>
+    </div>
+    <a href="{{ url_for('profile.view_profile') }}" class="btn btn-outline-secondary" style="border-radius:10px; font-size:0.85rem;">
+        <i class="bi bi-arrow-left me-1"></i> Back
+    </a>
+</div>
+
+<form method="POST" action="{{ url_for('profile.edit_profile') }}" novalidate>
+    <!-- Basic info -->
+    <div class="profile-card">
+        <h6 class="section-title">Basic Information</h6>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label fw-semibold" style="font-size:0.85rem;">Full Name</label>
+                <input type="text" class="form-control" value="{{ user.name }}" disabled
+                       style="border-radius:8px; background:#f8fafc; font-size:0.9rem;" />
+                <div class="form-text">Name cannot be changed here.</div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold" style="font-size:0.85rem;">Student ID</label>
+                <input
+                    type="text"
+                    name="student_id"
+                    class="form-control"
+                    value="{{ profile.get('student_id', '') if profile is mapping else profile.student_id if profile else user.student_id }}"
+                    disabled
+                    style="border-radius:8px; background:#f8fafc; font-size:0.9rem;"
+                />
+                <div class="form-text">Student ID cannot be changed.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Academic details -->
+    <div class="profile-card">
+        <h6 class="section-title">Academic Details</h6>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label for="department" class="form-label fw-semibold" style="font-size:0.85rem;">Department</label>
+                <input
+                    type="text"
+                    id="department"
+                    name="department"
+                    class="form-control"
+                    value="{{ profile.department if profile and profile.department else default_dept }}"
+                    placeholder="e.g. Computer Science and Design"
+                    style="border-radius:8px; font-size:0.9rem;"
+                />
+            </div>
+            <div class="col-md-6">
+                <label for="education" class="form-label fw-semibold" style="font-size:0.85rem;">Education / Degree</label>
+                <input
+                    type="text"
+                    id="education"
+                    name="education"
+                    class="form-control"
+                    value="{{ profile.education if profile and profile.education else '' }}"
+                    placeholder="e.g. B.Tech (CSE) — 2024"
+                    style="border-radius:8px; font-size:0.9rem;"
+                />
+            </div>
+            <div class="col-12">
+                <label for="university" class="form-label fw-semibold" style="font-size:0.85rem;">University / Institution</label>
+                <input
+                    type="text"
+                    id="university"
+                    name="university"
+                    class="form-control"
+                    value="{{ profile.university if profile and profile.university else default_uni }}"
+                    placeholder="e.g. Vel Tech University"
+                    style="border-radius:8px; font-size:0.9rem;"
+                />
+            </div>
+        </div>
+    </div>
+
+    <!-- Career preferences -->
+    <div class="profile-card">
+        <h6 class="section-title">Career Preferences</h6>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label for="career_preference" class="form-label fw-semibold" style="font-size:0.85rem;">Preferred Career Role</label>
+                <input
+                    type="text"
+                    id="career_preference"
+                    name="career_preference"
+                    class="form-control"
+                    value="{{ profile.career_preference if profile and profile.career_preference else '' }}"
+                    placeholder="e.g. Software Engineer, Data Analyst"
+                    style="border-radius:8px; font-size:0.9rem;"
+                />
+            </div>
+            <div class="col-12">
+                <label for="skills" class="form-label fw-semibold" style="font-size:0.85rem;">
+                    Skills <small class="text-muted fw-normal">(comma-separated)</small>
+                </label>
+                <textarea
+                    id="skills"
+                    name="skills"
+                    class="form-control"
+                    rows="3"
+                    placeholder="e.g. Python, Java, Machine Learning, SQL, React"
+                    style="border-radius:8px; font-size:0.9rem;"
+                >{{ profile.skills if profile and profile.skills else '' }}</textarea>
+            </div>
+            <div class="col-12">
+                <label for="interests" class="form-label fw-semibold" style="font-size:0.85rem;">Interests</label>
+                <textarea
+                    id="interests"
+                    name="interests"
+                    class="form-control"
+                    rows="2"
+                    placeholder="e.g. Artificial Intelligence, Web Development, Cloud Computing"
+                    style="border-radius:8px; font-size:0.9rem;"
+                >{{ profile.interests if profile and profile.interests else '' }}</textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-3 mt-2 mb-5">
+        <button type="submit" class="btn btn-primary px-4" style="border-radius:10px; font-size:0.9rem;">
+            <i class="bi bi-check-lg me-1"></i> Save Changes
+        </button>
+        <a href="{{ url_for('profile.view_profile') }}" class="btn btn-outline-secondary px-4" style="border-radius:10px; font-size:0.9rem;">
+            Cancel
+        </a>
+    </div>
+</form>
+
+{% endblock %}

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}PlacePro — AI Placement System{% endblock %}</title>
+
+    <!-- Bootstrap 5 CSS (CDN) -->
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+        integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN"
+        crossorigin="anonymous"
+    />
+
+    <!-- Bootstrap Icons -->
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- Mobile top bar (hidden on desktop) -->
+<div class="mobile-topbar" id="mobileTopbar">
+    <button id="menuToggle" class="btn btn-sm btn-outline-secondary me-3" aria-label="Open menu">
+        <i class="bi bi-list fs-5"></i>
+    </button>
+    <span class="fw-bold text-dark" style="font-size:0.95rem;">PlacePro</span>
+</div>
+
+<!-- Overlay for mobile sidebar -->
+<div class="overlay" id="overlay"></div>
+
+<div class="app-wrapper">
+
+    <!-- ============================================================
+         SIDEBAR
+    ============================================================ -->
+    <nav class="sidebar" id="sidebar" aria-label="Main navigation">
+
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i class="bi bi-mortarboard-fill text-white"></i></div>
+            <h2>PlacePro</h2>
+            <small>AI Placement &amp; Career System</small>
+        </div>
+
+        <div class="sidebar-nav">
+            <span class="nav-section-label">Main</span>
+
+            <a href="{{ url_for('dashboard.dashboard') }}" class="nav-link">
+                <i class="bi bi-grid-1x2-fill"></i> Dashboard
+            </a>
+
+            <span class="nav-section-label">Career Tools</span>
+
+            <a href="{{ url_for('resume.resume_builder') }}" class="nav-link">
+                <i class="bi bi-file-earmark-text-fill"></i> Resume Builder
+            </a>
+
+            <a href="{{ url_for('analyze.resume_analyze') }}" class="nav-link">
+                <i class="bi bi-file-earmark-bar-graph-fill"></i> Resume Analyzer
+            </a>
+
+            <a href="{{ url_for('analyze.recommendations') }}" class="nav-link">
+                <i class="bi bi-briefcase-fill"></i> Job Recommendations
+            </a>
+
+            <a href="{{ url_for('analyze.recommendations') }}" class="nav-link">
+                <i class="bi bi-bar-chart-steps"></i> Skill Gap Analyzer
+            </a>
+
+            <span class="nav-section-label">Assessment &amp; Learning</span>
+
+            <a href="{{ url_for('assessment.assessment_list') }}" class="nav-link">
+                <i class="bi bi-clipboard2-check-fill"></i> Placement Assessment
+            </a>
+
+            <a href="{{ url_for('preparation.preparation') }}" class="nav-link {% if request.endpoint and 'preparation' in request.endpoint %}active{% endif %}">
+                <i class="bi bi-journal-bookmark-fill"></i> Personalised Prep
+            </a>
+
+            <span class="nav-section-label">AI Features</span>
+
+            <a href="{{ url_for('chatbot.chatbot') }}" class="nav-link {% if request.endpoint and 'chatbot' in request.endpoint %}active{% endif %}">
+                <i class="bi bi-chat-dots-fill"></i> Placement Assistant
+            </a>
+
+            <span class="nav-section-label">Analytics</span>
+
+            <a href="{{ url_for('assessment.history') }}" class="nav-link">
+                <i class="bi bi-bar-chart-fill"></i> Performance Analytics
+            </a>
+
+            <span class="nav-section-label">Account</span>
+
+            <a href="{{ url_for('profile.view_profile') }}" class="nav-link">
+                <i class="bi bi-person-fill"></i> My Profile
+            </a>
+        </div>
+
+        <!-- Sidebar footer with user info and logout -->
+        <div class="sidebar-footer">
+            {% if session.get('user_name') %}
+            <div class="user-info">
+                <div class="avatar">
+                    {{ session['user_name'][0].upper() }}
+                </div>
+                <div>
+                    <div class="user-name">{{ session['user_name'] }}</div>
+                    <div class="user-role">Student</div>
+                </div>
+            </div>
+            {% endif %}
+            <a href="{{ url_for('auth.logout') }}" class="logout-btn">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+        </div>
+
+    </nav>
+
+    <!-- ============================================================
+         MAIN CONTENT AREA
+    ============================================================ -->
+    <main class="main-content">
+
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="mb-4">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible alert-auto-dismiss" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+
+    </main>
+</div>
+
+<!-- Bootstrap 5 JS bundle -->
+<script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL"
+    crossorigin="anonymous"
+></script>
+
+<!-- Custom JS -->
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

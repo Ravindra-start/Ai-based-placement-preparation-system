@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}Assessment Result — PlacePro{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h4 class="page-title">Assessment Result</h4>
+        <p class="page-subtitle">{{ attempt.category }}</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('assessment.review_answers', attempt_id=attempt.id) }}"
+           class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-eye-fill me-1"></i>Review Answers
+        </a>
+        <a href="{{ url_for('assessment.assessment_list') }}"
+           class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-clipboard2-check-fill me-1"></i>New Test
+        </a>
+    </div>
+</div>
+
+<!-- Score summary -->
+<div class="card mb-4">
+    <div class="card-body-custom">
+        <div class="row align-items-center">
+            <div class="col-md-4 text-center border-end py-2">
+                <div style="font-size:3rem; font-weight:700;
+                            {% if attempt.score_percentage >= 80 %}color:#15803d;
+                            {% elif attempt.score_percentage >= 60 %}color:#2563eb;
+                            {% else %}color:#dc2626;{% endif %}">
+                    {{ "%.1f"|format(attempt.score_percentage) }}%
+                </div>
+                <div style="color:#64748b; font-size:0.85rem;">Overall Score</div>
+            </div>
+            <div class="col-md-8 ps-4 py-2">
+                <div class="row g-3">
+                    <div class="col-4 text-center">
+                        <div class="fw-bold" style="font-size:1.6rem; color:#0f172a;">
+                            {{ attempt.total_questions }}
+                        </div>
+                        <small style="color:#64748b;">Total</small>
+                    </div>
+                    <div class="col-4 text-center">
+                        <div class="fw-bold" style="font-size:1.6rem; color:#15803d;">
+                            {{ attempt.correct_answers }}
+                        </div>
+                        <small style="color:#64748b;">Correct</small>
+                    </div>
+                    <div class="col-4 text-center">
+                        <div class="fw-bold" style="font-size:1.6rem; color:#dc2626;">
+                            {{ result.incorrect_answers }}
+                        </div>
+                        <small style="color:#64748b;">Incorrect</small>
+                    </div>
+                </div>
+                <div class="progress mt-3" style="height:10px; border-radius:10px;">
+                    <div class="progress-bar" role="progressbar"
+                         style="width:{{ attempt.score_percentage }}%; border-radius:10px;
+                                {% if attempt.score_percentage >= 80 %}background:#22c55e;
+                                {% elif attempt.score_percentage >= 60 %}background:#3b82f6;
+                                {% else %}background:#ef4444;{% endif %}"
+                         aria-valuenow="{{ attempt.score_percentage }}"
+                         aria-valuemin="0" aria-valuemax="100">
+                    </div>
+                </div>
+                <small style="color:#94a3b8; font-size:0.75rem; margin-top:4px; display:block;">
+                    Completed on {{ attempt.completed_at.strftime('%d %b %Y, %I:%M %p') if attempt.completed_at else '' }}
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Topic-wise performance -->
+<div class="card mb-4">
+    <div class="card-header-custom">
+        <h6 class="fw-bold mb-0" style="color:#0f172a;">
+            <i class="bi bi-bar-chart-fill me-2" style="color:#3b82f6;"></i>
+            Topic-wise Performance
+        </h6>
+        <small style="color:#94a3b8;">Topics below {{ result.threshold }}% are flagged as Needs Improvement
+            (project-defined threshold)</small>
+    </div>
+    <div class="card-body-custom p-0">
+        {% for tp in result.topic_performance %}
+        <div class="px-4 py-3" style="border-bottom:1px solid #f1f5f9;">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <div>
+                    <span class="fw-semibold" style="color:#0f172a; font-size:0.88rem;">{{ tp.topic }}</span>
+                    <span class="ms-2 badge px-2 py-1"
+                          style="border-radius:12px; font-size:0.72rem;
+                                 {% if tp.status == 'Strong' %}background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0;
+                                 {% else %}background:#fff7ed; color:#ea580c; border:1px solid #fed7aa;{% endif %}">
+                        {{ tp.status }}
+                    </span>
+                </div>
+                <span class="fw-bold"
+                      style="font-size:0.9rem;
+                             {% if tp.percentage >= 80 %}color:#15803d;
+                             {% elif tp.percentage >= 60 %}color:#2563eb;
+                             {% else %}color:#dc2626;{% endif %}">
+                    {{ tp.correct }}/{{ tp.total }} &nbsp;({{ tp.percentage }}%)
+                </span>
+            </div>
+            <div class="progress" style="height:6px; border-radius:6px;">
+                <div class="progress-bar" role="progressbar"
+                     style="width:{{ tp.percentage }}%; border-radius:6px;
+                            {% if tp.percentage >= 80 %}background:#22c55e;
+                            {% elif tp.percentage >= 60 %}background:#3b82f6;
+                            {% else %}background:#ef4444;{% endif %}"
+                     aria-valuenow="{{ tp.percentage }}" aria-valuemin="0" aria-valuemax="100">
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Weak topics + suggestions -->
+{% if result.weak_topics %}
+<div class="card mb-4">
+    <div class="card-header-custom">
+        <h6 class="fw-bold mb-0" style="color:#0f172a;">
+            <i class="bi bi-lightbulb-fill me-2" style="color:#f59e0b;"></i>
+            Weak Topics — Preparation Suggestions
+        </h6>
+        <span class="badge" style="background:#fef2f2; color:#dc2626;
+                     border:1px solid #fecaca; border-radius:20px;">
+            {{ result.weak_topics|length }} topic{{ 's' if result.weak_topics|length != 1 }}
+        </span>
+    </div>
+    <div class="card-body-custom p-0">
+        {% for wt in result.weak_topics %}
+        <div class="px-4 py-3" style="border-bottom:1px solid #f1f5f9;">
+            <div class="d-flex align-items-start gap-3">
+                <span class="fw-bold" style="color:#dc2626; min-width:20px;">{{ loop.index }}.</span>
+                <div>
+                    <div class="fw-semibold mb-1" style="color:#0f172a; font-size:0.88rem;">
+                        {{ wt.topic }}
+                        <span style="color:#dc2626; font-size:0.78rem;">({{ wt.percentage }}%)</span>
+                    </div>
+                    <p class="mb-0" style="color:#374151; font-size:0.84rem;">{{ wt.suggestion }}</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% else %}
+<div class="card mb-4">
+    <div class="card-body-custom text-center py-4">
+        <i class="bi bi-trophy-fill" style="font-size:2.5rem; color:#22c55e;"></i>
+        <p class="mt-2 fw-semibold mb-0" style="color:#15803d;">
+            Excellent! No weak topics — all topics scored above {{ result.threshold }}%.
+        </p>
+    </div>
+</div>
+{% endif %}
+
+<!-- Action row -->
+<div class="d-flex gap-3 flex-wrap mb-4">
+    <a href="{{ url_for('assessment.review_answers', attempt_id=attempt.id) }}"
+       class="btn btn-primary">
+        <i class="bi bi-eye-fill me-1"></i>Review All Answers
+    </a>
+    <a href="{{ url_for('assessment.assessment_list') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>All Assessments
+    </a>
+    <a href="{{ url_for('assessment.history') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-clock-history me-1"></i>My History
+    </a>
+</div>
+{% endblock %}

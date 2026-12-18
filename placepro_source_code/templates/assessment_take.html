@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}{{ category }} Test — PlacePro{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h4 class="page-title">{{ category }}</h4>
+        <p class="page-subtitle">{{ total }} question{{ 's' if total != 1 }} — answer all and submit</p>
+    </div>
+    <a href="{{ url_for('assessment.assessment_list') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Back
+    </a>
+</div>
+
+<!-- Warning -->
+<div class="alert d-flex gap-2 mb-4" role="alert"
+     style="border-radius:12px; border:1px solid #fed7aa; background:#fff7ed;
+            color:#9a3412; font-size:0.85rem; align-items:center;">
+    <i class="bi bi-exclamation-triangle-fill mt-1"></i>
+    <span>Answer all questions and click <strong>Submit Assessment</strong> once.
+    Correct answers are revealed only after submission.</span>
+</div>
+
+<form method="POST" action="{{ url_for('assessment.submit_assessment', category=category) }}"
+      id="assessmentForm">
+
+    {% for q in questions %}
+    <div class="card mb-4" id="q{{ loop.index }}">
+        <div class="card-header-custom">
+            <div>
+                <span style="color:#94a3b8; font-size:0.78rem; font-weight:600; text-transform:uppercase;">
+                    Q{{ loop.index }} of {{ total }}
+                </span>
+                <span class="badge ms-2 px-2 py-1"
+                      style="background:#f1f5f9; color:#64748b; border-radius:12px; font-size:0.72rem; font-weight:500;">
+                    {{ q.topic }}
+                </span>
+            </div>
+        </div>
+        <div class="card-body-custom">
+            <p class="fw-semibold mb-3" style="color:#0f172a; font-size:0.95rem;">
+                {{ q.question_text }}
+            </p>
+            <div class="d-flex flex-column gap-2">
+                {% for letter, text in [('A', q.option_a), ('B', q.option_b), ('C', q.option_c), ('D', q.option_d)] %}
+                <label class="option-label d-flex align-items-center gap-3 p-3"
+                       style="border:1.5px solid #e2e8f0; border-radius:10px; cursor:pointer;
+                              transition:border-color 0.15s, background 0.15s;">
+                    <input type="radio" name="q_{{ q.id }}" value="{{ letter }}"
+                           class="option-radio" style="accent-color:#3b82f6; width:16px; height:16px; cursor:pointer;"
+                           required>
+                    <span style="font-size:0.88rem; color:#374151;">
+                        <strong style="color:#3b82f6;">{{ letter }}.</strong> {{ text }}
+                    </span>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <!-- Submit -->
+    <div class="d-flex justify-content-end gap-3 mb-4">
+        <a href="{{ url_for('assessment.assessment_list') }}" class="btn btn-outline-secondary">
+            Cancel
+        </a>
+        <button type="submit" class="btn btn-primary px-4" id="submitBtn">
+            <i class="bi bi-check2-circle me-2"></i>Submit Assessment
+        </button>
+    </div>
+</form>
+
+<script>
+// Highlight selected option
+document.querySelectorAll('.option-radio').forEach(function(radio) {
+    radio.addEventListener('change', function() {
+        // Reset siblings
+        var name = this.name;
+        document.querySelectorAll('input[name="' + name + '"]').forEach(function(r) {
+            r.closest('.option-label').style.borderColor = '#e2e8f0';
+            r.closest('.option-label').style.background = '';
+        });
+        // Highlight selected
+        this.closest('.option-label').style.borderColor = '#3b82f6';
+        this.closest('.option-label').style.background = '#eff6ff';
+    });
+});
+
+// Warn before leaving
+var submitted = false;
+document.getElementById('assessmentForm').addEventListener('submit', function() {
+    submitted = true;
+});
+window.addEventListener('beforeunload', function(e) {
+    if (!submitted) {
+        e.preventDefault();
+        e.returnValue = '';
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — PlacePro{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">
+        Welcome back, {{ user.name.split()[0] if user else 'Student' }}! 👋
+    </h1>
+    <p class="page-subtitle">Here's an overview of your placement preparation journey.</p>
+</div>
+
+<!-- ============================================================
+     PROFILE COMPLETION ALERT (shown when < 100%)
+============================================================ -->
+{% if completion < 100 %}
+<div class="alert d-flex align-items-center mb-4" role="alert"
+     style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; color:#1e40af;">
+    <i class="bi bi-info-circle-fill me-3 fs-5"></i>
+    <div>
+        Your profile is <strong>{{ completion }}% complete</strong>.
+        A complete profile helps generate better job and study recommendations.
+        <a href="{{ url_for('profile.edit_profile') }}" class="fw-semibold ms-2" style="color:#1d4ed8;">Complete profile →</a>
+    </div>
+</div>
+{% endif %}
+
+<!-- ============================================================
+     PROFILE COMPLETION CARD
+============================================================ -->
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="card p-4">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div>
+                    <h6 class="fw-bold mb-1" style="color:#0f172a;">Profile Completion</h6>
+                    <p class="mb-0" style="font-size:0.82rem; color:#64748b;">
+                        Fill in all fields to unlock personalised recommendations.
+                    </p>
+                </div>
+                <span class="fw-bold fs-4" style="color:#3b82f6;">{{ completion }}%</span>
+            </div>
+            <div class="progress-custom">
+                <div
+                    class="progress-bar-custom"
+                    data-width="{{ completion }}"
+                    style="width: 0%;"
+                ></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     QUICK ACTIONS
+============================================================ -->
+<h6 class="fw-bold mb-3" style="color:#374151; font-size:0.82rem; text-transform:uppercase; letter-spacing:.06em;">Quick Actions</h6>
+<div class="row g-3 mb-5">
+    <div class="col-6 col-md-3">
+        <a href="{{ url_for('profile.edit_profile') }}" class="action-btn">
+            <div class="action-icon"><i class="bi bi-person-fill"></i></div>
+            Complete Profile
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a href="{{ url_for('resume.resume_builder') }}" class="action-btn">
+            <div class="action-icon" style="background:#f0fdf4; color:#16a34a;">
+                <i class="bi bi-file-earmark-text-fill"></i>
+            </div>
+            Build Resume
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a href="{{ url_for('analyze.resume_analyze') }}" class="action-btn">
+            <div class="action-icon" style="background:#fff7ed; color:#ea580c;">
+                <i class="bi bi-file-earmark-bar-graph-fill"></i>
+            </div>
+            Analyze Resume
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a href="{{ url_for('assessment.assessment_list') }}" class="action-btn">
+            <div class="action-icon" style="background:#faf5ff; color:#7c3aed;">
+                <i class="bi bi-clipboard2-check-fill"></i>
+            </div>
+            Take Assessment
+        </a>
+    </div>
+</div>
+
+<!-- ============================================================
+     OVERVIEW CARDS (empty state — no fake data)
+============================================================ -->
+<h6 class="fw-bold mb-3" style="color:#374151; font-size:0.82rem; text-transform:uppercase; letter-spacing:.06em;">Preparation Overview</h6>
+<div class="row g-4">
+
+    <!-- Recommended Jobs -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header-custom">
+                <div>
+                    <h6 class="fw-bold mb-0" style="color:#0f172a;">Recommended Jobs</h6>
+                    <small style="color:#94a3b8;">Based on your profile and skills</small>
+                </div>
+                <i class="bi bi-briefcase-fill" style="color:#94a3b8; font-size:1.2rem;"></i>
+            </div>
+            <div class="card-body-custom">
+                <div class="empty-state">
+                    <i class="bi bi-briefcase"></i>
+                    <p>No job recommendations yet.<br/>Complete your profile and skill assessment first.</p>
+                    <a href="{{ url_for('analyze.recommendations') }}" class="btn btn-sm mt-3"
+                       style="background:#eff6ff; color:#3b82f6; border:1px solid #bfdbfe; border-radius:8px; font-size:0.8rem;">
+                        View Job Recommendations
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Skill Gap -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header-custom">
+                <div>
+                    <h6 class="fw-bold mb-0" style="color:#0f172a;">Skill Gap Analysis</h6>
+                    <small style="color:#94a3b8;">Skills to develop for your target role</small>
+                </div>
+                <i class="bi bi-graph-up-arrow" style="color:#94a3b8; font-size:1.2rem;"></i>
+            </div>
+            <div class="card-body-custom">
+                <div class="empty-state">
+                    <i class="bi bi-bar-chart-steps"></i>
+                    <p>No skill gap data available yet.<br/>Select a target job role to see analysis.</p>
+                    <a href="{{ url_for('analyze.recommendations') }}" class="btn btn-sm mt-3"
+                       style="background:#eff6ff; color:#3b82f6; border:1px solid #bfdbfe; border-radius:8px; font-size:0.8rem;">
+                        View Skill Gap Analysis
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assessment Performance -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header-custom">
+                <div>
+                    <h6 class="fw-bold mb-0" style="color:#0f172a;">Assessment Performance</h6>
+                    <small style="color:#94a3b8;">Your test scores and topic breakdown</small>
+                </div>
+                <i class="bi bi-clipboard2-check-fill" style="color:#94a3b8; font-size:1.2rem;"></i>
+            </div>
+            <div class="card-body-custom">
+                <div class="empty-state">
+                    <i class="bi bi-clipboard2-x"></i>
+                    <p>No assessment data available yet.<br/>Take your first assessment to see results.</p>
+                    <a href="{{ url_for('assessment.assessment_list') }}" class="btn btn-sm mt-3"
+                       style="background:#eff6ff; color:#3b82f6; border:1px solid #bfdbfe; border-radius:8px; font-size:0.8rem;">
+                        Start Assessment
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Personalised Preparation (Phase 5) -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header-custom">
+                <div>
+                    <h6 class="fw-bold mb-0" style="color:#0f172a;">Personalised Preparation</h6>
+                    <small style="color:#94a3b8;">Your prioritised placement preparation plan</small>
+                </div>
+                <i class="bi bi-journal-bookmark-fill" style="color:#3b82f6; font-size:1.2rem;"></i>
+            </div>
+            <div class="card-body-custom">
+                <div style="text-align:center; padding:0.5rem 0;">
+                    <i class="bi bi-journal-bookmark-fill" style="color:#3b82f6; font-size:2rem; display:block; margin-bottom:0.5rem;"></i>
+                    <p style="color:#374151; font-size:0.9rem; margin-bottom:0.75rem;">
+                        Get a personalised preparation plan combining your resume skill gaps and assessment performance.
+                    </p>
+                    <a href="{{ url_for('preparation.preparation') }}" class="btn btn-sm"
+                       style="background:#3b82f6; color:#fff; border-radius:8px; font-size:0.85rem; padding:0.4rem 1rem;">
+                        <i class="bi bi-arrow-right-circle me-1"></i>View Preparation Plan
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ============================================================
+     PLACEMENT ASSISTANT CARD (Phase 6)
+============================================================ -->
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="card" style="border-radius:16px; border:1px solid #e2e8f0; background:linear-gradient(135deg,#eff6ff,#f8fafc);">
+            <div class="card-body" style="padding:1.5rem;">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="background:#3b82f6; border-radius:12px; padding:0.75rem; display:flex; align-items:center; justify-content:center;">
+                            <i class="bi bi-chat-dots-fill" style="color:#fff; font-size:1.5rem;"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1" style="color:#0f172a;">Placement Assistant</h6>
+                            <p class="mb-0" style="color:#4b5563; font-size:0.88rem;">
+                                Ask questions about placement preparation, technical topics, aptitude and interviews.
+                                Answers are grounded in the placement knowledge base.
+                            </p>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('chatbot.chatbot') }}" class="btn"
+                       style="background:#3b82f6; color:#fff; border-radius:10px; padding:0.5rem 1.5rem; white-space:nowrap;">
+                        <i class="bi bi-chat-dots me-2"></i>Open Chatbot
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

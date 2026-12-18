@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Skill Gap — {{ gap.role_name }} — PlacePro{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h4 class="page-title">Skill Gap Analysis</h4>
+        <p class="page-subtitle">Target Role: <strong>{{ gap.role_name }}</strong></p>
+    </div>
+    <a href="{{ url_for('analyze.recommendations') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Back to Recommendations
+    </a>
+</div>
+
+<!-- Match summary banner -->
+<div class="card mb-4">
+    <div class="card-body-custom">
+        <div class="row align-items-center">
+            <div class="col-md-4 text-center border-end">
+                <div style="font-size:2.8rem; font-weight:700;
+                            {% if gap.match_percentage >= 80 %}color:#15803d;
+                            {% elif gap.match_percentage >= 50 %}color:#2563eb;
+                            {% else %}color:#dc2626;{% endif %}">
+                    {{ gap.match_percentage }}%
+                </div>
+                <div style="color:#64748b; font-size:0.82rem;">Skill Match</div>
+                {% if gap.description %}
+                    <small style="color:#94a3b8; font-size:0.75rem;">{{ gap.description }}</small>
+                {% endif %}
+            </div>
+            <div class="col-md-8 ps-4">
+                <div class="progress mb-2" style="height:12px; border-radius:10px;">
+                    <div class="progress-bar"
+                         style="width:{{ gap.match_percentage }}%; border-radius:10px;
+                                {% if gap.match_percentage >= 80 %}background:#22c55e;
+                                {% elif gap.match_percentage >= 50 %}background:#3b82f6;
+                                {% else %}background:#ef4444;{% endif %}"
+                         role="progressbar"
+                         aria-valuenow="{{ gap.match_percentage }}"
+                         aria-valuemin="0" aria-valuemax="100">
+                    </div>
+                </div>
+                <div class="d-flex gap-4" style="font-size:0.82rem; color:#64748b;">
+                    <span>
+                        <i class="bi bi-check-circle-fill me-1" style="color:#22c55e;"></i>
+                        {{ gap.matched_skills|length }} matched
+                    </span>
+                    <span>
+                        <i class="bi bi-x-circle-fill me-1" style="color:#ef4444;"></i>
+                        {{ gap.missing_skills|length }} to develop
+                    </span>
+                </div>
+                <p class="mt-2 mb-0" style="color:#64748b; font-size:0.8rem;">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Skill Match % is the overlap between your resume skills and this role's
+                    requirements. It is <strong>not</strong> a hiring probability.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    <!-- Matched Skills -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header-custom">
+                <h6 class="fw-bold mb-0" style="color:#0f172a;">
+                    <i class="bi bi-check-circle-fill me-2" style="color:#22c55e;"></i>
+                    Your Matched Skills
+                </h6>
+                <span class="badge" style="background:#f0fdf4; color:#15803d;
+                             border:1px solid #bbf7d0; border-radius:20px;">
+                    {{ gap.matched_skills|length }}
+                </span>
+            </div>
+            <div class="card-body-custom">
+                {% if gap.matched_skills %}
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for skill in gap.matched_skills %}
+                            <span class="badge px-3 py-2"
+                                  style="background:#f0fdf4; color:#15803d;
+                                         border:1px solid #bbf7d0; border-radius:20px;
+                                         font-size:0.82rem;">
+                                <i class="bi bi-check2 me-1"></i>{{ skill }}
+                            </span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state py-3">
+                        <i class="bi bi-exclamation-circle" style="color:#f59e0b; font-size:1.8rem;"></i>
+                        <p class="mt-2 mb-0" style="font-size:0.85rem;">
+                            No matching skills detected. Add relevant skills to your resume.
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Skills to Develop -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header-custom">
+                <h6 class="fw-bold mb-0" style="color:#0f172a;">
+                    <i class="bi bi-mortarboard-fill me-2" style="color:#ea580c;"></i>
+                    Skills to Develop
+                </h6>
+                <span class="badge" style="background:#fff7ed; color:#ea580c;
+                             border:1px solid #fed7aa; border-radius:20px;">
+                    {{ gap.missing_skills|length }}
+                </span>
+            </div>
+            <div class="card-body-custom">
+                {% if gap.missing_skills %}
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for skill in gap.missing_skills %}
+                            <span class="badge px-3 py-2"
+                                  style="background:#fff7ed; color:#ea580c;
+                                         border:1px solid #fed7aa; border-radius:20px;
+                                         font-size:0.82rem;">
+                                {{ skill }}
+                            </span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-3">
+                        <i class="bi bi-trophy-fill" style="color:#22c55e; font-size:2rem;"></i>
+                        <p class="mt-2 mb-0 fw-semibold" style="color:#15803d; font-size:0.88rem;">
+                            You have all required skills for this role!
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Learning Suggestions -->
+{% if gap.learning_suggestions %}
+<div class="card mt-4">
+    <div class="card-header-custom">
+        <h6 class="fw-bold mb-0" style="color:#0f172a;">
+            <i class="bi bi-lightbulb-fill me-2" style="color:#f59e0b;"></i>
+            Learning Suggestions
+        </h6>
+        <small style="color:#94a3b8;">Free resources to get you started</small>
+    </div>
+    <div class="card-body-custom p-0">
+        <div class="list-group list-group-flush" style="border-radius:0 0 12px 12px;">
+            {% for item in gap.learning_suggestions %}
+                <div class="list-group-item border-0 py-3 px-4"
+                     style="border-bottom:1px solid #f1f5f9 !important;">
+                    <div class="d-flex align-items-start gap-3">
+                        <span class="badge px-2 py-1 mt-1"
+                              style="background:#fff7ed; color:#ea580c; border:1px solid #fed7aa;
+                                     border-radius:12px; font-size:0.75rem; white-space:nowrap;">
+                            {{ item.skill }}
+                        </span>
+                        <p class="mb-0" style="color:#374151; font-size:0.85rem;">
+                            {{ item.suggestion }}
+                        </p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Action buttons -->
+<div class="d-flex gap-3 flex-wrap mt-4">
+    <a href="{{ url_for('analyze.recommendations') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back to Recommendations
+    </a>
+    <a href="{{ url_for('analyze.resume_analyze') }}" class="btn btn-outline-primary">
+        <i class="bi bi-file-earmark-bar-graph-fill me-1"></i>View Resume Analysis
+    </a>
+    <a href="{{ url_for('resume.resume_builder') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-pencil-fill me-1"></i>Edit Resume
+    </a>
+</div>
+{% endblock %}
